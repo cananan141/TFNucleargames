@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fbfdff">
+<meta name="description" content="AtoTom — научная игра ТФ МИФИ об атомно-зондовой томографии, лазерном испарении и трехмерной реконструкции материалов.">
+<title>AtoTom — атомно-зондовая томография | Наука в игре</title>
+<link rel="canonical" href="https://atotom.pages.dev/">
+<meta property="og:title" content="AtoTom — атомно-зондовая томография">
+<link rel="preload" as="image" href="assets/tph-logo.png" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/styles.css?v=34">
+<script defer src="assets/metrics.js?v=37"></script>
+<script defer src="assets/game.js?v=42"></script>
+<script defer src="assets/telegram-loader.js?v=37"></script>
+</head>
+<body>
+<div id="app" class="app">
+  <section class="scene at-splash at-splash-1 active" id="splash1" data-at-splash aria-label="Заставка МИФИ">
+    <div class="at-splash-inside"><img class="at-brand-img at-brand-mephi" fetchpriority="high" src="assets/tph-logo.png" alt="ТФ НИЯУ МИФИ — логотип"><p class="at-splash-phrase"><span class="at-splash-word" style="--i:0">Ташкентский</span> <span class="at-splash-word" style="--i:1">филиал</span> <span class="at-splash-word" style="--i:2">НИЯУ</span> <span class="at-splash-word" style="--i:3">МИФИ</span></p></div>
+    <button class="at-splash-skip" type="button" data-at-skip>Пропустить</button>
+  </section>
+    <section class="scene at-splash at-splash-2" id="splash2" data-at-splash aria-label="Заставка AtoTom">
+    <div class="at-splash-inside at-splash-title"><img class="series-logo" src="assets/nauka-v-igre-singleline.png" width="420" height="112" alt="Наука в игре"><img class="at-brand-img at-brand-game" src="assets/illustration-3.webp" alt="AtoTom — Atom-Probe Tomography"></div>
+    <button class="at-splash-skip" type="button" data-at-skip>Пропустить</button>
+  </section>
+  <section class="scene paper at-intro" id="intro" aria-label="Принцип работы и правила AtoTom">
+<header class="top"><div class="identity"><strong>AtoTom</strong></div></header>
+<div class="a-intro-scroll" id="introBody">
+  <div class="a-intro-wrap">
+    <h1>Загляни внутрь материала</h1>
+    <p class="a-intro-lead">Атомно-зондовый томограф позволяет исследовать структуру материала атом за атомом</p>
+    <div class="a-step-caption"><strong>Как работает томограф</strong><span>Четыре этапа</span></div>
+    <div class="a-steps"><article class="a-step"><img loading="lazy" src="assets/illustration-4.webp" alt="лазерное испарение — этап атомно-зондовой томографии" draggable="false" decoding="async"/><div class="a-step-title"><span>1</span><b>Лазерное испарение</b></div><p>Короткий лазерный импульс срывает с поверхности отдельные атомы в виде ионов</p></article>
+<article class="a-step"><img loading="lazy" src="assets/illustration-5.webp" alt="ускорение ионов — этап атомно-зондовой томографии" draggable="false" decoding="async"/><div class="a-step-title"><span>2</span><b>Ускорение ионов</b></div><p>Сильное электрическое поле разгоняет ионы к детектору</p></article>
+<article class="a-step"><img loading="lazy" src="assets/illustration-6.webp" alt="регистрация — этап атомно-зондовой томографии" draggable="false" decoding="async"/><div class="a-step-title"><span>3</span><b>Регистрация</b></div><p>Детектор фиксирует время пролета и место попадания каждого иона</p></article>
+<article class="a-step"><img loading="lazy" src="assets/illustration-7.webp" alt="трехмерная карта — этап атомно-зондовой томографии" draggable="false" decoding="async"/><div class="a-step-title"><span>4</span><b>Трехмерная карта</b></div><p>По измеренным данным восстанавливается трехмерная структура материала</p></article></div>
+    <div class="a-game-rules">
+      <p><strong>Задача игры</strong> — за 2 минуты испарить лазером 25 атомных слоев и не потерять ни один ион</p>
+      <p><strong>Касание</strong> — лазерный импульс. <strong>Движение пальцем</strong> — перемещение лазера и приемника детектора</p>
+      <p>Лови ионы и собирай свою трехмерную карту материала</p>
+    </div>
+  </div>
+</div>
+<div class="a-intro-footer"><button type="button" id="beginAtotom" class="a-start">Начать эксперимент <span aria-hidden="true">→</span></button></div>
+</section>
+  <section id="game" class="scene play art-game" aria-label="AtoTom: игровое поле">
+    <header class="top at-game-header"><div class="identity"><strong>AtoTom</strong></div><div class="game-tools"><button id="helpBtn" type="button" aria-label="Как играть">?</button><button id="pauseBtn" type="button" aria-label="Пауза"><span aria-hidden="true">Ⅱ</span></button></div></header>
+    <div class="stage-host">
+      <div class="art-stage" id="artStage">
+        <canvas id="stageCanvas" width="941" height="1672" aria-label="Игровое поле атомного томографа: игла, лазер, летящие ионы и детектор"></canvas>
+      </div>
+    </div>
+    <div class="game-controls" aria-live="polite">
+      <p id="controlSubText" class="game-tip">КОСНИСЬ ЭКРАНА ДЛЯ АКТИВАЦИИ ЛАЗЕРНОГО ИСПАРЕНИЯ</p>
+    </div>
+  </section>
+  <section id="result" class="scene paper page" aria-label="Итоги эксперимента">
+    <header class="top"><div class="identity"><strong>AtoTom</strong></div></header>
+    <div class="result-content">
+      <p class="eyebrow">ЭКСПЕРИМЕНТ ЗАВЕРШЕН</p>
+      <h2 id="resultTitle">Реконструкция образца</h2>
+      <p class="result-lead">Результаты атомной томографии образца из <span class="a-formula">Fe–Ni–Cr</span></p>
+      <div class="reconstruction-card"><div class="reconstruction-top"><span>АТОМНАЯ КАРТА</span><b id="resultPercent">0%</b></div><canvas id="resultCanvas" width="360" height="300" aria-label="Вращаемая трехмерная атомная карта неоднородного образца Fe–Ni–Cr с областями повышенной концентрации Ni и Cr. Двигайте пальцем или мышью для вращения"></canvas><div class="rotate-hint">↔ Поворачивай модель пальцем или мышью</div><div class="recon-legend"><span><i class="dot fe"></i>Fe</span><span><i class="dot ni"></i>Ni</span><span><i class="dot cr"></i>Cr</span></div></div>
+      <div class="result-stats"><div><small>ЗАРЕГИСТРИРОВАНО АТОМОВ</small><b id="resultIons">0</b></div><div><small>ПРОПУЩЕНО АТОМОВ</small><b id="resultMissed">0</b></div></div>
+      <div class="bottom-action"><button id="toPeopleBtn" class="text-next" type="button">Дополнительная информация <span aria-hidden="true">→</span></button></div>
+    </div>
+  </section>
+  <section id="people" class="scene paper page" aria-label="Дополнительная информация">
+    <header class="top"><div class="identity"><strong>AtoTom</strong></div></header>
+    <div class="people-content">
+      <p class="eyebrow">ЗА ИГРОЙ — НАСТОЯЩАЯ НАУКА</p>
+      <div class="people-quote-card">
+        <div class="people-portrait">
+          <span class="people-portrait-fallback" aria-hidden="true">СР</span>
+          <img src="assets/shshabdukamilov.jpg" loading="eager" fetchpriority="low" width="398" height="397" decoding="async" alt="Абдукамилов Шавкат Шухратович" onerror="this.style.display='none'">
+        </div>
+        <div class="people-quote-body">
+          <p class="people-quote">«В условиях развития атомной энергетики и высокотехнологичных производств именно интеграция фундаментальных знаний и прикладных навыков становится ключевым конкурентным преимуществом выпускников.»</p>
+          <p class="people-author"><b>Абдукамилов Шавкат Шухратович</b><span>Исполнительный директор Ташкентского филиала НИЯУ МИФИ</span></p><a href="https://tashkent.mephi.ru/press/news/18942" target="_blank" rel="noopener noreferrer">Читать материал →</a>
+        </div>
+      </div>
+      <p class="people-links-lead">События, лаборатории и научная жизнь Ташкентского филиала НИЯУ МИФИ:</p>
+
+      <div class="people-link-list">
+        <a class="people-link-card" href="https://tashkent.mephi.ru/press/news/18967" target="_blank" rel="noopener noreferrer">
+          <span>Итоги заключительного дня Зимней школы ТФ НИЯУ МИФИ</span>
+          <span class="people-link-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="people-link-card" href="https://tashkent.mephi.ru/press/news/18972" target="_blank" rel="noopener noreferrer">
+          <span>Международная инженерно-физическая олимпиада НИЯУ МИФИ в регионах Узбекистана</span>
+          <span class="people-link-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="people-link-card" href="https://mephi.ru/press/news/26016" target="_blank" rel="noopener noreferrer">
+          <span>Открытие лаборатории «Радиационный мониторинг» в ТФ НИЯУ МИФИ</span>
+          <span class="people-link-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="people-link-card" href="https://tashkent.mephi.ru/press/news/18983" target="_blank" rel="noopener noreferrer">
+          <span>День карьеры в Ташкентском филиале НИЯУ МИФИ</span>
+          <span class="people-link-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="people-link-card" href="https://tashkent.mephi.ru/press/news/18905" target="_blank" rel="noopener noreferrer">
+          <span>ТФ НИЯУ МИФИ на V Конгрессе молодых учёных в Сочи</span>
+          <span class="people-link-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="people-buttons">
+        <a class="people-primary" href="https://tashkent.mephi.ru/" target="_blank" rel="noopener noreferrer">Сайт филиала <span aria-hidden="true">→</span></a>
+        <button class="people-secondary" id="againFromPeople" type="button">Сыграть еще раз</button>
+      </div>
+<p class="a-page-credit"><a href="https://t.me/mephi_tashkent" target="_blank" rel="noopener noreferrer">ТФ НИЯУ МИФИ в Telegram</a></p>
+    </div>
+  </section>
+  <div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="overlayTitle"><div class="modal"><h2 id="overlayTitle">Пауза</h2><p id="overlayMessage">Эксперимент приостановлен.</p><div class="modal-actions"><button id="overlaySecondary" class="text-secondary" type="button">Правила</button><button id="overlayPrimary" class="button-main" type="button">Продолжить</button></div></div></div>
+</div>
+
+
+</body>
+</html>

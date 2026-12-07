@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfdff">
+<meta name="version" content="25.0">
+<meta name="description" content="Isotopes.256 — научная мини-игра ИЯФиТ НИЯУ МИФИ: от водорода до дубния.">
+<title>Isotopes.256 — Научные игры ИЯФиТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="assets/mephi-pencil.png" fetchpriority="high">
+<link rel="preload" as="image" href="assets/symbol-1.png" fetchpriority="high">
+<link rel="preload" as="image" href="assets/symbol-2.png" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/styles.css?v=25">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="assets/telegram-adapter.js?v=21" defer></script>
+</head><body><div class="app" id="app">
+<!-- These two splash sections are intentionally byte-for-byte identical to SiPM Tetris v0.22. -->
+<section id="splash1" class="scene splash-scene paper active" data-splash aria-label="Заставка МИФИ">
+ <div class="splash-content">
+  <img class="official-logo mephi-logo" alt="ТФ НИЯУ МИФИ — логотип" src="assets/tph-logo.png">
+  <div class="splash-phrase"><span class="splash-word" style="--i:0">Ташкентский</span> <span class="splash-word" style="--i:1">филиал</span> <span class="splash-word" style="--i:2">НИЯУ</span> <span class="splash-word" style="--i:3">МИФИ</span></div>
+ </div><button type="button" class="splash-skip" data-skip-all>Пропустить</button>
+</section>
+<section id="splash4" class="scene splash-scene paper iso-title-splash" data-splash aria-label="Заставка Isotopes.256">
+ <div class="splash-content splash-content-title">
+  <img class="splash-series-logo" alt="Наука в игре" src="assets/nauka-v-igre-singleline.png" width="420" height="112" decoding="async">
+  <h1 class="game-intro-title pencil-title"><img class="pencil-game-logo" alt="Isotopes.256" src="assets/isotopes-title-pencil.png?v=20" decoding="async"></h1>
+ </div><button type="button" class="splash-skip" data-skip-all>Пропустить</button>
+</section>
+<section id="intro" class="scene iso-page paper" aria-label="Введение">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">Isotopes.256</div></div></header>
+ <div class="iso-panel">
+  <h1>Как играть</h1>
+  <p class="iso-lead">Объединяй одинаковые плитки, чтобы пройти путь от водорода до дубния-256.</p>
+  <div class="iso-nuclide-journey" aria-hidden="true"><span class="iso-journey-cell small sketch-nuclide" data-value="1"><img src="assets/symbol-1.png" alt=""></span><span class="iso-journey-arrow">→</span><span class="iso-journey-cell mid sketch-nuclide" data-value="8"><img src="assets/symbol-8.png" alt=""></span><span class="iso-journey-arrow">→</span><span class="iso-journey-cell large sketch-nuclide" data-value="256"><img src="assets/symbol-256.png" alt=""></span></div>
+  <div class="iso-rule"><div class="iso-rule-symbol iso-arrows-symbol" aria-hidden="true"><span class="arr-up">↑</span><span class="arr-left">←</span><span class="arr-right">→</span><span class="arr-down">↓</span></div><p><strong>Сдвигай плитки в четырех направлениях.</strong> Одинаковые ядра объединяются и открывают следующую плитку.</p></div>
+  <div class="iso-rule"><div class="iso-rule-symbol sketch-nuclide" data-value="8"><img src="assets/symbol-8.png" alt=""></div><p><strong>Следи за бериллием.</strong> Через 16 успешных ходов после появления плитка ⁸Be распадается на два ядра ⁴He, если для них есть место.</p></div>
+  <div class="iso-rule"><div class="iso-rule-symbol sketch-nuclide" data-value="256"><img src="assets/symbol-256.png" alt=""></div><p><strong>Цель — дубний-256.</strong> Найди свою стратегию на поле 4 × 4 и открой последний уровень.</p></div>
+
+  <div class="iso-nav-bottom"><button class="iso-main-button" id="startBtn">Начать эксперимент <span aria-hidden="true">→</span></button></div>
+ </div>
+</section>
+<section id="game" class="scene iso-game" aria-label="Игровое поле">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">Isotopes.256</div></div><div class="top-actions"><button type="button" id="helpBtn" class="iconbutton" title="Правила" aria-label="Правила">?</button><button type="button" id="restartBtn" class="iconbutton" title="Начать заново" aria-label="Начать заново">↺</button></div></header>
+ <div class="iso-game-dashboard">
+  <div class="iso-dashboard-scores" aria-label="Результат игры"><div class="iso-dashboard-score"><small>Очки</small><strong id="scoreText">0</strong></div><div class="iso-dashboard-score"><small>Ходы</small><strong id="movesText">0</strong></div></div>
+  <div class="iso-game-status" id="statusBox" aria-live="polite"><span class="iso-status-dot" aria-hidden="true"></span><span id="statusText">Объединяй одинаковые ядра</span></div>
+ </div>
+ <div class="iso-board-zone">
+  <div id="board" class="iso-board" role="application" aria-label="Поле из шестнадцати клеток. Сдвигай плитки пальцем или клавишами со стрелками" tabindex="0"></div>
+ <button class="iso-mini-map" id="openMapBtn" type="button" aria-label="Открыть карту нуклидов">
+  <div class="iso-mini-map-head"><strong>КАРТА НУКЛИДОВ</strong><span aria-hidden="true" class="map-expand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5.5 18.5 18.5 5.5M7.5 5.5h11v11"/></svg></span></div>
+  <canvas id="nuclideStrip" aria-hidden="true"></canvas>
+ </button>
+ </div>
+</section>
+<section id="result" class="scene iso-page paper" aria-label="Лабораторный результат">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">Isotopes.256</div></div></header>
+ <div class="iso-panel result-panel">
+  <div class="iso-eyebrow">Лабораторный результат</div>
+  <h2 id="resultTitle">Эксперимент завершен</h2>
+  <p class="iso-lead" id="resultCopy">Результат эксперимента</p>
+  <div class="iso-result-tile sketch-nuclide" id="resultTile" data-value="4"><img src="assets/symbol-4.png" alt=""></div>
+  <div class="iso-result-tile-label" id="resultTileName">Гелий</div>
+  <div class="iso-result-numbers"><div><small>Очки</small><strong id="finalScore">0</strong></div><div><small>Ходы</small><strong id="finalTurns">0</strong></div><div><small>Открыто уровней</small><strong id="finalLevels">0 / 9</strong></div></div>
+  <div class="iso-nav-bottom result-actions"><button class="iso-main-button" id="againBtn">Играть снова</button><button class="iso-link-button" id="aboutDubnaBtn">Дополнительная информация <span aria-hidden="true">→</span></button></div>
+ </div>
+</section>
+<section id="dubna" class="scene iso-page atom-final-page" aria-label="Дополнительная информация">
+ <header class="section-top clean-top atom-final-top"><div class="identity"><div class="mark atom-brand-mark">AtoTom</div></div></header>
+ <div class="iso-panel atom-final-panel">
+  <div class="atom-final-eyebrow">ЗА ИГРОЙ — НАСТОЯЩАЯ НАУКА</div>
+
+  <div class="atom-hero-card">
+   <div class="atom-portrait-frame">
+    <img src="assets/shshabdukamilov.jpg" loading="lazy" alt="Абдукамилов Шавкат Шухратович" decoding="async">
+   </div>
+   <div class="atom-hero-body">
+    <blockquote>«В условиях развития атомной энергетики и высокотехнологичных производств именно интеграция фундаментальных знаний и прикладных навыков становится ключевым конкурентным преимуществом выпускников.»</blockquote>
+    <div class="atom-person-name">Абдукамилов Шавкат Шухратович</div>
+    <div class="atom-person-role">Исполнительный директор Ташкентского филиала НИЯУ МИФИ</div>
+    <a class="atom-read-more" href="https://tashkent.mephi.ru/press/news/18942" target="_blank" rel="noopener noreferrer">Читать материал →</a>
+   </div>
+  </div>
+
+  <p class="atom-section-intro">События, лаборатории и научная жизнь Ташкентского филиала НИЯУ МИФИ:</p>
+
+  <nav class="atom-events-list" aria-label="События и научная жизнь Ташкентского филиала НИЯУ МИФИ">
+   <a href="https://tashkent.mephi.ru/press/news/18967" target="_blank" rel="noopener noreferrer"><span>Итоги заключительного дня Зимней школы ТФ НИЯУ МИФИ</span><span class="atom-arrow" aria-hidden="true">→</span></a>
+   <a href="https://tashkent.mephi.ru/press/news/18972" target="_blank" rel="noopener noreferrer"><span>Международная инженерно-физическая олимпиада НИЯУ МИФИ в регионах Узбекистана</span><span class="atom-arrow" aria-hidden="true">→</span></a>
+   <a href="https://mephi.ru/press/news/26016" target="_blank" rel="noopener noreferrer"><span>Открытие лаборатории «Радиационный мониторинг» в ТФ НИЯУ МИФИ</span><span class="atom-arrow" aria-hidden="true">→</span></a>
+   <a href="https://tashkent.mephi.ru/press/news/18983" target="_blank" rel="noopener noreferrer"><span>День карьеры в Ташкентском филиале НИЯУ МИФИ</span><span class="atom-arrow" aria-hidden="true">→</span></a>
+   <a href="https://tashkent.mephi.ru/press/news/18905" target="_blank" rel="noopener noreferrer"><span>ТФ НИЯУ МИФИ на V Конгрессе молодых учёных в Сочи</span><span class="atom-arrow" aria-hidden="true">→</span></a>
+  </nav>
+
+  <div class="atom-cta-row">
+   <a class="atom-btn-primary" href="https://tashkent.mephi.ru/" target="_blank" rel="noopener noreferrer">Сайт филиала →</a>
+   <button type="button" class="atom-btn-secondary" id="againDubnaBtn">Сыграть еще раз</button>
+  </div>
+
+  <footer class="atom-footer-link">
+   <a href="https://t.me/mephi_tashkent" target="_blank" rel="noopener noreferrer">ТФ НИЯУ МИФИ в Telegram</a>
+  </footer>
+ </div>
+</section>
+<div class="iso-modal" id="helpOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="iso-modal-card"><h2 id="helpTitle">Как играть</h2><p>Проведи пальцем по полю, чтобы сдвинуть плитки. Два одинаковых изотопа открывают следующий уровень. Знак α на бериллии обозначает альфа-распад. Через 16 успешных ходов ⁸Be распадается на два ⁴He; гелий может вытолкнуть плитки над собой.</p><p>Если второй гелий нельзя разместить по бокам, он появляется сверху. Если разместить его невозможно вообще, распад откладывается.</p><p class="iso-science-caveat">Это игра с существующими нуклидами, но не симулятор реального процесса ядерного синтеза элементов.</p><button type="button" id="closeHelpBtn" class="iso-main-button">Продолжить</button></div></div>
+<div class="iso-modal" id="restartOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="iso-modal-card"><h2 id="restartTitle">Начать заново?</h2><p>Текущий эксперимент закончится, а набранные очки будут сброшены.</p><div class="iso-modal-buttons"><button type="button" id="cancelRestartBtn" class="iso-link-button muted">Отмена</button><button type="button" id="confirmRestartBtn" class="iso-main-button">Заново</button></div></div></div>
+<div class="iso-modal" id="mapOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+ <div class="iso-modal-card iso-map-card"><div class="iso-map-card-head"><h2 id="mapTitle">Карта нуклидов</h2><button type="button" id="closeMapBtn" aria-label="Закрыть карту" class="iso-map-close">×</button></div>
+  <p id="mapDetailName">Кислород-16</p>
+  <div class="iso-map-tools" aria-label="Управление картой нуклидов">
+    <button type="button" id="mapOverviewBtn" class="iso-map-tool active">Вся карта</button>
+    <button type="button" id="mapCurrentBtn" class="iso-map-tool">К изотопу</button>
+    <div class="iso-map-zoom-group">
+      <button type="button" id="mapZoomOutBtn" class="iso-map-tool" aria-label="Уменьшить">−</button>
+      <button type="button" id="mapZoomInBtn" class="iso-map-tool" aria-label="Увеличить">+</button>
+    </div>
+  </div>
+  <canvas id="nuclideMapBig" aria-label="Полная карта нуклидов"></canvas>
+  <p class="iso-map-explainer"><strong>Карта нуклидов</strong> — это таблица, в которой известные науке стабильные и радиоактивные нуклиды расположены по числу протонов (Z) и нейтронов (N).</p>
+  <p class="iso-map-caption">Выше изображена вся карта нуклидов: от водорода до оганесона. Золотистым контуром выделены игровые нуклиды.</p>
+ </div>
+</div>
+<div id="toast" class="iso-toast" role="status" aria-live="polite"></div>
+</div><script src="assets/game-core.js?v=24"></script><script src="assets/nuclide-data.js?v=14"></script><script src="assets/nuclide-map.js?v=24"></script><script src="assets/metrics.js?v=24.2"></script><script src="assets/app.js?v=24"></script></body></html>
