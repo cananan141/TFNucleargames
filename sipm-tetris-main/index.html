@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#f4f9fd" />
+<meta name="version" content="0.29">
+<title>SiPM Tetris — Научные игры ИЯФиТ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&amp;display=swap"><link rel="stylesheet" href="assets/styles.css?v=29"><script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="assets/telegram-adapter.js?v=28.1" defer></script>
+</head>
+<body><div class="app">
+<section id="splash1" class="scene splash-scene paper active" data-splash aria-label="Заставка МИФИ">
+ <div class="splash-content">
+  <img class="official-logo mephi-logo" alt="НИЯУ МИФИ — знак в синей карандашной стилистике" src="assets/tph-logo.png">
+  <div class="splash-phrase"><span class="splash-word" style="--i:0">Ташкентский</span> <span class="splash-word" style="--i:1">Филиал</span> <span class="splash-word" style="--i:2">НИЯУ</span> <span class="splash-word" style="--i:3">МИФИ</span></div>
+ </div><button type="button" class="splash-skip" data-skip-all>Пропустить</button>
+</section>
+<section id="splash4" class="scene splash-scene paper" data-splash aria-label="Название научной игры">
+ <div class="splash-content splash-content-title">
+  <img class="splash-series-logo" alt="Наука в игре" src="assets/nauka-v-igre-singleline.png" width="420" height="112">
+  <h1 class="game-intro-title pencil-title"><img class="pencil-game-logo" alt="SiPM Tetris" src="assets/sipm-title-pencil.png"></h1>
+ </div><button type="button" class="splash-skip" data-skip-all>Пропустить</button>
+</section>
+<section class="scene paper" id="intro" aria-label="Введение в игру">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">SiPM Tetris</div></div></header>
+ <div class="info-scene intro-unified">
+  <h2 class="intro-title">Собери<br>фотодетектор</h2>
+  <img class="hero-illustration" src="assets/detector-process-pencil.jpg" alt="Карандашная схема: источник гамма-излучения, исследуемый материал, детектор и сигнал" decoding="async">
+  <div class="intro-explanation">
+   <p>В ИЯФиТ создают детекторы, которые помогают контролировать промышленные процессы с помощью излучения.</p>
+   <p><strong>SiPM</strong> — кремниевый фотоумножитель. Он регистрирует слабые вспышки света и превращает их в электрические импульсы.</p>
+   <p>В игре ты собираешь условную матрицу из SiPM-модулей. Чем меньше пустых клеток, тем больше ее чувствительная площадь.</p>
+  </div>
+  <div class="scene-bottom"><button type="button" id="introNext" class="app-btn app-btn--primary">Начать сборку <span aria-hidden="true">→</span></button></div>
+ </div>
+</section>
+<section class="scene" id="game" aria-label="Сборка матрицы">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">SiPM Tetris</div></div><div class="top-actions"><button id="helpBtn" class="iconbutton" aria-label="Как играть">?</button><button id="pauseBtn" class="iconbutton" aria-label="Пауза">Ⅱ</button></div></header>
+ <div class="game-meta"><div class="metric"><small>Собрано рядов</small><b id="progressText">0 / 30</b></div><div class="metric"><small>Из 360 клеток</small><b id="fillText">—</b></div><div class="metric"><small>Событий/с</small><b id="rateText">0</b></div></div>
+ <div class="game-body"><div class="board-frame" id="boardFrame"><canvas id="board" width="288" height="432" aria-label="Игровое поле. Проводи пальцем для перемещения фигуры"></canvas></div>
+   <aside class="board-info"><div class="mini-cell"><div class="info-label">Далее</div><canvas id="nextCanvas" width="62" height="52" style="width:100%;height:54px;display:block" aria-label="Следующая фигура"></canvas></div><div class="mini-cell"><div class="info-label">Модули</div><strong id="moduleCount">0</strong><p>активных элементов</p></div><div class="mini-cell section-mini"><div class="info-label">Секции</div><canvas id="sectionsMini" width="62" height="110" aria-label="Схема конечного детектора"></canvas></div><p class="board-note">Справа показана итоговая схема детектора 2 × 5: синие — готовые секции, голубые — текущая сборка.</p></aside>
+ </div>
+ <div class="measurements" aria-label="Измерительная панель">
+  <div class="scope-instrument" aria-label="Рисованный осциллограф">
+    <div class="instrument-label">ОСЦИЛЛОГРАФ</div>
+    <div class="instrument-housing">
+      <div class="instrument-screen"><svg class="scope-svg" id="scopeSvg" viewBox="0 0 650 110" preserveAspectRatio="none" aria-label="Модель электрического импульса">
+        <g stroke="#315971" stroke-width=".9" opacity=".6"><path d="M0 22 H650 M0 44 H650 M0 66 H650 M0 88 H650 M65 0 V110 M130 0 V110 M195 0 V110 M260 0 V110 M325 0 V110 M390 0 V110 M455 0 V110 M520 0 V110 M585 0 V110"/></g>
+        <path id="scopeTrace" d="M0 91H650" fill="none" stroke="#8ce4c5" stroke-width="3" stroke-linejoin="round"/><path d="M0 91H650" stroke="#87a5bc" stroke-width=".7" stroke-dasharray="3 6"/>
+      </svg></div>
+      <div class="instrument-knobs"><i></i><i></i><span>CH 1</span></div>
+    </div>
+  </div>
+  <div class="reading-info">
+   <div class="guide-top"><div class="guide-photo"><span class="guide-placeholder" aria-hidden="true">А</span><img src="assets/arina-portrait.png" alt="Арина Баясхаланова (Вахнина)" loading="eager" onerror="this.style.display='none'"></div><div class="guide-name">Арина <span>подсказывает</span></div></div>
+   <div class="guide-message" id="guideSays" aria-live="polite">Собери первые шесть рядов без пропусков.</div>
+   <div class="guide-signal" id="scopeStatus">○ Ожидание</div>
+   <span class="guide-count" id="scopePeak">0 имп.</span>
+   <small id="measureLesson" class="sr-only">Первые шесть рядов образуют две секции по 6 × 6 клеток.</small>
+  </div>
+</div>
+ <div class="control-strip"><button id="rotateBtn" aria-label="Повернуть фигуру">↻ <span class="btnword">Поворот</span></button><button id="softBtn" aria-label="Ускорить падение">↓ <span class="btnword">Быстрее</span></button><button id="hardBtn" aria-label="Сбросить фигуру вниз">⇊ <span class="btnword">Установить</span></button></div>
+ 
+ <div class="pause-screen" id="pausedOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="pause-box">
+   <h2 id="pauseTitle">Пауза</h2>
+   <p id="pauseText">Сборка и измерения приостановлены.</p>
+   <div class="help-science" id="helpScience" hidden>
+    <img src="assets/scintillation-chain-pencil.jpg" alt="Гамма-излучение, сцинтиллятор и SiPM: от излучения к электрическому импульсу" loading="lazy" decoding="async">
+    <p>Сцинтиллятор превращает часть поглощенной энергии излучения в свет. SiPM регистрирует этот свет, а не гамма-излучение напрямую.</p>
+   </div>
+   <button type="button" id="resumeBtn" class="app-btn app-btn--primary">Продолжить игру</button>
+  </div>
+ </div>
+</section>
+<section class="scene paper" id="final" aria-label="Проверка матрицы">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">SiPM Tetris</div></div></header>
+ <div class="end-body">
+  <span class="eyebrow">Лабораторный результат</span>
+  <h2 class="end-title" id="resultTitle">Проверка матрицы</h2>
+  <p class="end-text">На карте показаны 30 целевых рядов матрицы SiPM. Справа — расчетный отклик каждого ряда.</p>
+  <div class="end-stats"><div class="end-stat"><small>Заполнено из 360 клеток</small><strong id="finalFill">0%</strong></div><div class="end-stat"><small>Пустых клеток из 360</small><strong id="finalMissing">0</strong></div></div>
+  <div class="scan-frame"><div class="scan-pencil-caption">МАТРИЦА 2 × 5  /  РАСЧЕТНЫЙ ОТКЛИК</div><canvas id="scanCanvas" width="660" height="238" aria-label="Матрица из квадратных секций 6 на 6, световое сканирование и профиль отклика"></canvas></div>
+  <p class="scan-summary" id="scanSummary">Секции: 0 / 10 · каждая секция 6 × 6 элементов</p>
+  <p class="final-note" id="finalConclusion">...</p>
+  <div class="scene-bottom"><button type="button" id="toPeopleBtn" class="app-btn app-btn--primary">Дополнительная информация <span aria-hidden="true">→</span></button></div>
+ </div>
+</section>
+<section class="scene paper" id="people" aria-label="Знакомство с исследователями">
+ <header class="section-top clean-top"><div class="identity"><div class="mark">AtoTom</div></div></header>
+ <div class="people-body">
+  <div class="eyebrow">ЗА ИГРОЙ — НАСТОЯЩАЯ НАУКА</div>
+  <div class="leader-card">
+   <div class="portrait-frame">
+    <img src="assets/shshabdukamilov.jpg" alt="Абдукамилов Шавкат Шухратович, Исполнительный директор Ташкентского филиала НИЯУ МИФИ" loading="eager" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('portrait-fallback')">
+    <span class="portrait-placeholder" aria-hidden="true"><svg viewBox="0 0 100 115" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke="#7ca6c6" stroke-width="2"><path d="M18 109Q21 82 36 78Q42 87 51 87Q61 86 67 78Q81 82 84 109"/><path d="M33 48Q31 19 51 17Q74 17 70 49Q68 73 51 76Q35 73 33 48Z"/><path d="M32 42Q23 10 53 9Q80 8 73 45"/><path d="M35 40Q51 35 64 40"/></g><path d="M14 109L28 97M26 109L38 98M64 109L78 94" stroke="#aac9df" stroke-width="1.5"/></svg></span>
+   </div>
+   <div class="portrait-details">
+    <p>«В условиях развития атомной энергетики и высокотехнологичных производств именно интеграция фундаментальных знаний и прикладных навыков становится ключевым конкурентным преимуществом выпускников.»</p>
+    <b>Абдукамилов Шавкат Шухратович</b>
+    <small>Исполнительный директор Ташкентского филиала НИЯУ МИФИ</small>
+    <a href="#leader-article" target="_blank" rel="noopener">Читать материал <span aria-hidden="true">→</span></a>
+   </div>
+  </div>
+  <div class="events-section">
+   <p class="events-heading">События, лаборатории и научная жизнь Ташкентского филиала НИЯУ МИФИ:</p>
+   <ul class="events-list">
+    <li><a class="event-item" href="#event-winter-school" target="_blank" rel="noopener"><span>Итоги заключительного дня Зимней школы ТФ НИЯУ МИФИ</span><span class="event-arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="event-item" href="#event-olympiad" target="_blank" rel="noopener"><span>Международная инженерно-физическая олимпиада НИЯУ МИФИ в регионах Узбекистана</span><span class="event-arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="event-item" href="#event-radmon-lab" target="_blank" rel="noopener"><span>Открытие лаборатории «Радиационный мониторинг» в ТФ НИЯУ МИФИ</span><span class="event-arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="event-item" href="#event-career-day" target="_blank" rel="noopener"><span>День карьеры в Ташкентском филиале НИЯУ МИФИ</span><span class="event-arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="event-item" href="#event-young-scientists" target="_blank" rel="noopener"><span>ТФ НИЯУ МИФИ на V Конгрессе молодых учёных в Сочи</span><span class="event-arrow" aria-hidden="true">→</span></a></li>
+   </ul>
+  </div>
+  <div class="people-actions">
+   <a class="app-btn app-btn--primary cta-link" href="https://tt.mephi.ru/" target="_blank" rel="noopener">Сайт филиала <span aria-hidden="true">→</span></a>
+   <button type="button" class="app-btn app-btn--secondary" id="againFromPeople">Сыграть еще раз</button>
+   <button id="shareBtn" class="text-btn">Поделиться результатом</button>
+  </div>
+  <footer class="game-footer"><a class="channel-link" href="https://t.me/mephi_tashkent" target="_blank" rel="noopener">ТФ НИЯУ МИФИ в Telegram</a></footer>
+ </div>
+</section>
+<!-- Participant assessment after laboratory scan. The map remains accessible. -->
+<div class="participant-overlay" id="participantOverlay" role="dialog" aria-modal="true" aria-labelledby="participantHeading" aria-describedby="participantMessage" hidden>
+  <div class="participant-card">
+    <div class="participant-eyebrow">Результат участника</div>
+    <h2 id="participantHeading">Твоя матрица</h2>
+    <div class="participant-percent" id="participantPercent" aria-live="polite">0,0<span>%</span></div>
+    <div class="participant-grade" id="participantGrade">Результат сборки</div>
+    <div class="participant-meter" aria-hidden="true"><span id="participantMeterFill"></span></div>
+    <div class="participant-count" id="participantCount">0 из 360 целевых клеток</div>
+    <div class="participant-target" id="participantTarget">Цель — 30 рядов</div>
+    <p class="participant-message" id="participantMessage"></p>
+    <div class="participant-actions">
+      <button type="button" class="app-btn app-btn--primary" id="participantViewMap">Посмотреть лабораторную карту</button>
+      <button type="button" class="app-btn app-btn--secondary" id="participantToPeople">Дополнительная информация <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</div>
+</div>
+<script src="assets/metrics.js?v=28.2"></script><script src="assets/game.js?v=28.1"></script></body></html>
+
